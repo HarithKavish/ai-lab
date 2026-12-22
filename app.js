@@ -706,16 +706,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Also check logout status periodically (fallback for same-tab logout)
+    // Also check logout status periodically (fallback for same-tab logout).
+    // Only a signed-in -> signed-out change counts: someone who never signed in
+    // has local chats too, and clearing those would wipe the chat they are in.
+    let wasLoggedIn = getStoredGoogleUser() !== null;
     setInterval(() => {
         const isLoggedIn = getStoredGoogleUser() !== null;
         const hasLocalData = localStorage.getItem(CHATS_STORAGE_KEY) !== null;
 
         // If user logged out but we still have local data, clean it up
-        if (!isLoggedIn && hasLocalData) {
+        if (wasLoggedIn && !isLoggedIn && hasLocalData) {
             console.log('Detected logout via polling - cleaning up local data');
             handleLogout();
         }
+        wasLoggedIn = isLoggedIn;
     }, 2000); // Check every 2 seconds
 });
 
